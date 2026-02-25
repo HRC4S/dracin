@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Dega CEO - Premium Shorts</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+
+    <style>
+        /* --- CSS Reset & Premium Base --- */
+        :root {
+            --primary: #E50914;
+            --primary-hover: #f40612;
+            --bg-dark: #000000;
+            --text-main: #ffffff;
+            --text-muted: #rgba(255, 255, 255, 0.7);
+            --glass-bg: rgba(20, 20, 20, 0.4);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; background: var(--bg-dark); color: var(--text-main); font-family: 'Poppins', sans-serif; overflow: hidden; -webkit-font-smoothing: antialiased; }
+
+        /* --- Glassmorphism Header --- */
+        .top-ui { position: absolute; top: 0; left: 0; width: 100%; z-index: 50; background: linear-gradient(to bottom, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0) 100%); padding-top: 20px; transition: opacity 0.3s ease; }
+        .header-mobile { display: flex; justify-content: space-between; align-items: center; padding: 0 20px; margin-bottom: 15px; }
+        .header-mobile h2 { margin: 0; color: var(--primary); font-size: 22px; font-weight: 700; letter-spacing: -0.5px; text-shadow: 0 2px 4px rgba(0,0,0,0.5); display: flex; align-items: center; gap: 5px; }
+        
+        /* --- Sleek Search Box --- */
+        .search-box { display: flex; align-items: center; background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 30px; padding: 5px 15px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); transition: all 0.3s ease; }
+        .search-box:focus-within { border-color: var(--text-muted); background: rgba(255,255,255,0.1); }
+        .search-box i { color: #aaa; font-size: 18px; margin-right: 8px; }
+        .search-box input { border: none; background: transparent; color: white; outline: none; width: 120px; font-family: 'Poppins', sans-serif; font-size: 13px; font-weight: 400; }
+        .search-box input::placeholder { color: #aaa; }
+
+        /* --- Filter Pills --- */
+        .filter-bar { display: flex; gap: 10px; padding: 0 20px 20px; overflow-x: auto; scrollbar-width: none; }
+        .filter-bar::-webkit-scrollbar { display: none; }
+        .filter-btn { display: flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 20px; border: 1px solid var(--glass-border); background: var(--glass-bg); color: #ddd; font-size: 13px; font-weight: 500; font-family: 'Poppins', sans-serif; white-space: nowrap; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); cursor: pointer; transition: all 0.2s ease; }
+        .filter-btn i { font-size: 16px; }
+        .filter-btn.active { background: var(--primary); border-color: var(--primary); color: white; box-shadow: 0 4px 15px rgba(229, 9, 20, 0.4); }
+
+        /* --- Mode Nonton: Back Button --- */
+        .back-btn { position: absolute; top: 25px; left: 20px; z-index: 100; background: var(--glass-bg); padding: 10px 18px; border-radius: 30px; color: white; cursor: pointer; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid var(--glass-border); font-weight: 500; font-size: 14px; display: flex; align-items: center; gap: 8px; transition: all 0.2s; display: none; }
+        .back-btn:hover { background: rgba(255,255,255,0.2); }
+        .back-btn i { font-size: 20px; }
+
+        /* --- Container Scroll --- */
+        .scroll-container { height: 100vh; width: 100vw; overflow-y: scroll; scroll-snap-type: y mandatory; scroll-behavior: smooth; }
+        .scroll-container::-webkit-scrollbar { display: none; }
+
+        /* --- Video Item & Gradients --- */
+        .feed-item { height: 100vh; width: 100vw; scroll-snap-align: start; position: relative; background-size: cover; background-position: center; display: flex; justify-content: center; align-items: center; }
+        .feed-item video { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
+        .gradient-bottom { position: absolute; bottom: 0; left: 0; width: 100%; height: 50%; background: linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.6) 40%, rgba(0,0,0,0) 100%); z-index: 2; pointer-events: none; }
+
+        /* --- Info Kiri Bawah --- */
+        .info-overlay { position: absolute; bottom: 40px; left: 20px; width: 70%; z-index: 10; display: flex; flex-direction: column; gap: 8px; }
+        .info-overlay h3 { margin: 0; font-size: 19px; font-weight: 600; line-height: 1.3; text-shadow: 0 2px 5px rgba(0,0,0,0.8); }
+        .info-overlay p { margin: 0; font-size: 13px; font-weight: 300; color: #ddd; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-shadow: 0 1px 3px rgba(0,0,0,0.8); }
+        
+        .badge-container { display: flex; gap: 8px; flex-wrap: wrap; }
+        .badge { display: flex; align-items: center; gap: 4px; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.2); backdrop-filter: blur(5px); padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 500; letter-spacing: 0.5px; text-transform: uppercase; }
+        .vip-badge { background: linear-gradient(135deg, #FFD700 0%, #FDB931 100%); color: #000; border: none; box-shadow: 0 2px 10px rgba(255, 215, 0, 0.3); font-weight: 700;}
+        .hot-badge { background: linear-gradient(135deg, #FF416C 0%, #FF4B2B 100%); border: none; font-weight: 700; box-shadow: 0 2px 10px rgba(255, 65, 108, 0.3);}
+
+        /* --- Aksi Kanan Bawah (Right Sidebar) --- */
+        .action-sidebar { position: absolute; bottom: 40px; right: 15px; z-index: 10; display: flex; flex-direction: column; gap: 20px; align-items: center; }
+        .action-btn { display: flex; flex-direction: column; align-items: center; gap: 6px; color: white; cursor: pointer; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5)); transition: transform 0.2s ease; }
+        .action-btn:active { transform: scale(0.9); }
+        .action-btn .icon-circle { width: 45px; height: 45px; background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 50%; display: flex; justify-content: center; align-items: center; backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); font-size: 22px; transition: background 0.2s; }
+        .action-btn span { font-size: 12px; font-weight: 500; }
+        
+        /* Tombol Nonton Utama */
+        .watch-btn { margin-top: 10px; }
+        .watch-btn .icon-circle { width: 55px; height: 55px; background: var(--primary); border: none; font-size: 32px; padding-left: 4px; /* tweak play icon to look centered */ box-shadow: 0 0 0 0 rgba(229, 9, 20, 0.7); animation: pulse-red 2s infinite; }
+        
+        @keyframes pulse-red { 0% { box-shadow: 0 0 0 0 rgba(229, 9, 20, 0.7); } 70% { box-shadow: 0 0 0 15px rgba(229, 9, 20, 0); } 100% { box-shadow: 0 0 0 0 rgba(229, 9, 20, 0); } }
+
+        /* --- Play/Pause Center Indicator --- */
+        .play-pause-indicator { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 70px; height: 70px; background: rgba(0,0,0,0.5); border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 40px; color: rgba(255,255,255,0.8); z-index: 20; backdrop-filter: blur(5px); pointer-events: none; opacity: 0; transition: opacity 0.2s; }
+        .play-pause-indicator.show { opacity: 1; }
+
+        /* --- Loading Spinner --- */
+        .loading-screen { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 5; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 15px; }
+        .spinner { width: 45px; height: 45px; border: 3px solid rgba(255,255,255,0.1); border-radius: 50%; border-top-color: var(--primary); animation: spin 1s cubic-bezier(0.68, -0.55, 0.265, 1.55) infinite; }
+        .loading-screen p { font-size: 14px; color: #aaa; font-weight: 500; margin: 0; letter-spacing: 1px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        
+        /* --- Layar Selesai (End Screen) --- */
+        .end-content { text-align: center; background: rgba(0,0,0,0.6); padding: 40px; border-radius: 20px; backdrop-filter: blur(10px); border: 1px solid var(--glass-border); }
+        .end-content i { font-size: 60px; color: var(--primary); margin-bottom: 15px; }
+        .end-btn { margin-top: 25px; padding: 14px 35px; background: var(--primary); color: white; border: none; border-radius: 30px; font-weight: 600; font-family: 'Poppins', sans-serif; font-size: 16px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 8px; margin-left: auto; margin-right: auto; }
+        .end-btn:hover { background: var(--primary-hover); transform: translateY(-2px); }
+    </style>
+</head>
+
+<body>
+
+    <div id="backBtn" class="back-btn" onclick="exitWatchMode()">
+        <i class='bx bx-chevron-left'></i> Feed Utama
+    </div>
+
+    <div class="top-ui" id="topUI">
+        <div class="header-mobile">
+            <h2><i class='bx bxs-movie-play'></i> Dega CEO</h2>
+            <div class="search-box">
+                <i class='bx bx-search'></i>
+                <input type="text" id="searchInput" placeholder="Cari drama..." onkeypress="if(event.key === 'Enter') searchDrama()">
+            </div>
+        </div>
+        <div class="filter-bar">
+            <button id="btn-trending" class="filter-btn active" onclick="setFilter('trending')"><i class='bx bxs-hot'></i> Trending</button>
+            <button id="btn-latest" class="filter-btn" onclick="setFilter('latest')"><i class='bx bx-time-five'></i> Terbaru</button>
+            <button id="btn-foryou" class="filter-btn" onclick="setFilter('foryou')"><i class='bx bxs-magic-wand'></i> For You</button>
+            <button id="btn-random" class="filter-btn" onclick="setFilter('random')"><i class='bx bx-shuffle'></i> Acak</button>
+            <button id="btn-vip" class="filter-btn" onclick="setFilter('vip')"><i class='bx bxs-crown'></i> VIP</button>
+            <button id="btn-dubbed_populer" class="filter-btn" onclick="setFilter('dubbed_populer')"><i class='bx bx-microphone'></i> Dub Indo</button>
+        </div>
+    </div>
+
+    <div id="feedContainer" class="scroll-container">
+        <div class="feed-item"><div class="loading-screen"><div class="spinner"></div><p>MEMUAT</p></div></div>
+    </div>
+
+    <div id="watchContainer" class="scroll-container" style="display: none;"></div>
+
+    <script>
+        const API_BASE = 'https://dramabox.botraiki.biz/api';
+        
+        const feedContainer = document.getElementById('feedContainer');
+        const watchContainer = document.getElementById('watchContainer');
+        const topUI = document.getElementById('topUI');
+        const backBtn = document.getElementById('backBtn');
+        
+        let currentFilter = 'trending'; 
+        let currentPage = 1;
+        let isSearching = false;
+        let episodeCache = {};
+        let currentVisibleItemId = null;
+
+        // --- OBSERVER ---
+        const observerOptions = { root: null, threshold: 0.6 };
+        const videoObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                const container = entry.target;
+                const videoEl = container.querySelector('video');
+                const itemId = container.id;
+
+                if (entry.isIntersecting) {
+                    currentVisibleItemId = itemId; 
+                    
+                    document.querySelectorAll('video').forEach(vid => {
+                        if(vid !== videoEl) vid.pause();
+                    });
+
+                    if (container.classList.contains('end-screen')) return;
+
+                    if (!videoEl) {
+                        if (container.classList.contains('watch-item')) loadVideoForWatch(container);
+                        else loadVideoForFeed(container);
+                    } else {
+                        videoEl.play().catch(e => console.log("Autoplay ditunda."));
+                        // Sembunyikan icon play jika sukses autoplay
+                        const icon = container.querySelector('.play-pause-indicator');
+                        if(icon) icon.classList.remove('show');
+                    }
+
+                    if (!container.classList.contains('watch-item') && !container.classList.contains('end-screen')) {
+                        const allItems = feedContainer.querySelectorAll('.feed-item');
+                        if (container === allItems[allItems.length - 3]) {
+                            currentPage++;
+                            loadDramas(currentPage, true);
+                        }
+                    }
+                } else {
+                    if (videoEl) {
+                        videoEl.pause();
+                        if (!container.classList.contains('watch-item')) videoEl.currentTime = 0; 
+                    }
+                }
+            });
+        }, observerOptions);
+
+        // --- LOGIKA FEED ---
+        function setFilter(filterType) {
+            currentFilter = filterType;
+            currentPage = 1;
+            isSearching = false;
+            document.getElementById('searchInput').value = ''; 
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById('btn-' + filterType).classList.add('active');
+            
+            feedContainer.innerHTML = `<div class="feed-item"><div class="loading-screen"><div class="spinner"></div><p>MEMUAT</p></div></div>`;
+            loadDramas(currentPage, false);
+        }
+
+        async function searchDrama() {
+            const query = document.getElementById('searchInput').value;
+            if (!query) return;
+            isSearching = true;
+            currentPage = 1;
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            feedContainer.innerHTML = `<div class="feed-item"><div class="loading-screen"><div class="spinner"></div><p>MENCARI</p></div></div>`;
+            loadDramas(currentPage, false);
+        }
+
+        async function loadDramas(page = 1, append = false) {
+            let url = isSearching ? `${API_BASE}/search?query=${document.getElementById('searchInput').value}&page=${page}` : 
+                      `${API_BASE}/${currentFilter === 'dubbed_populer' ? 'dubbed?classify=terpopuler&' : currentFilter + '?'}page=${page}`;
+
+            try {
+                const res = await fetch(url);
+                const data = await res.json();
+                if (!append) feedContainer.innerHTML = ''; 
+
+                let items = (currentFilter === 'vip' && !isSearching) ? 
+                            data.columnVoList?.flatMap(col => col.bookList || []) || [] : data;
+
+                if (items && items.length > 0) renderFeedItems(items);
+                else if (!append) feedContainer.innerHTML = `<div class="feed-item"><div class="loading-screen"><i class='bx bx-ghost' style="font-size: 50px; margin-bottom:10px;"></i><p>TIDAK ADA DRAMA</p></div></div>`;
+            } catch (e) {
+                if (!append) feedContainer.innerHTML = `<div class="feed-item"><div class="loading-screen"><i class='bx bx-error-circle' style="font-size: 50px; color:var(--primary); margin-bottom:10px;"></i><p>KONEKSI GAGAL</p></div></div>`;
+            }
+        }
+
+        function renderFeedItems(items) {
+            items.forEach(item => {
+                const coverImage = item.coverWap || item.cover || item.bookCover;
+                const itemId = item.bookId;
+                
+                const feedItem = document.createElement('div');
+                feedItem.className = 'feed-item';
+                feedItem.id = `feed-${itemId}`;
+                feedItem.dataset.bookId = itemId;
+                feedItem.style.backgroundImage = `url(${coverImage})`; 
+
+                let badgeHTML = '';
+                if(item.corner?.name === "Anggota Saja") badgeHTML += `<div class="badge vip-badge"><i class='bx bxs-crown'></i> VIP</div>`;
+                else if(item.corner?.name === "Terpopuler") badgeHTML += `<div class="badge hot-badge"><i class='bx bxs-flame'></i> ${item.corner.name}</div>`;
+                if(item.chapterCount) badgeHTML += `<div class="badge"><i class='bx bx-list-ul'></i> ${item.chapterCount} Eps</div>`;
+
+                feedItem.innerHTML = `
+                    <div class="gradient-bottom"></div>
+                    <div class="loading-screen" id="loader-feed-${itemId}"><div class="spinner"></div></div>
+                    <div class="play-pause-indicator"><i class='bx bx-play'></i></div>
+                    
+                    <div class="info-overlay">
+                        <div class="badge-container">${badgeHTML}</div>
+                        <h3>${item.bookName}</h3>
+                        <p>${item.introduction || "Saksikan drama seru eksklusif ini sekarang juga."}</p>
+                    </div>
+
+                    <div class="action-sidebar">
+                        <div class="action-btn">
+                            <div class="icon-circle"><i class='bx bxs-heart'></i></div>
+                            <span>Suka</span>
+                        </div>
+                        <div class="action-btn">
+                            <div class="icon-circle"><i class='bx bxs-share'></i></div>
+                            <span>Bagikan</span>
+                        </div>
+                        <div class="action-btn watch-btn" onclick="enterWatchMode('${itemId}')">
+                            <div class="icon-circle"><i class='bx bx-play'></i></div>
+                            <span>Tonton</span>
+                        </div>
+                    </div>
+                `;
+
+                feedItem.addEventListener('click', (e) => togglePlayPause(e, feedItem));
+                feedContainer.appendChild(feedItem);
+                videoObserver.observe(feedItem); 
+            });
+        }
+
+        async function loadVideoForFeed(container) {
+            const bookId = container.dataset.bookId;
+            const loader = container.querySelector(`#loader-feed-${bookId}`);
+            
+            try {
+                if (!episodeCache[bookId]) {
+                    const res = await fetch(`${API_BASE}/episodes?bookId=${bookId}`);
+                    episodeCache[bookId] = await res.json();
+                }
+                const episodes = episodeCache[bookId];
+                if(episodes && episodes.length > 0) {
+                    const videoEl = createVideoElement(episodes[0].cdnList[0].videoPathList[0].videoPath, true);
+                    container.insertBefore(videoEl, container.firstChild);
+                    videoEl.addEventListener('canplay', () => { if(loader) loader.style.display = 'none'; });
+                    if (currentVisibleItemId === container.id) safePlay(videoEl);
+                }
+            } catch (e) {
+                if(loader) loader.style.display = 'none';
+            }
+        }
+
+
+        // --- LOGIKA MODE NONTON ---
+        async function enterWatchMode(bookId) {
+            document.querySelectorAll('video').forEach(vid => vid.pause());
+
+            topUI.style.opacity = '0';
+            setTimeout(() => topUI.style.display = 'none', 300);
+            feedContainer.style.display = 'none';
+            backBtn.style.display = 'flex';
+            watchContainer.style.display = 'block';
+            
+            watchContainer.innerHTML = `<div class="feed-item"><div class="loading-screen"><div class="spinner"></div><p>MENYIAPKAN EPISODE</p></div></div>`;
+
+            try {
+                if (!episodeCache[bookId]) {
+                    const res = await fetch(`${API_BASE}/episodes?bookId=${bookId}`);
+                    episodeCache[bookId] = await res.json();
+                }
+
+                const episodes = episodeCache[bookId];
+                watchContainer.innerHTML = '';
+
+                episodes.forEach((ep, index) => {
+                    const epItem = document.createElement('div');
+                    epItem.className = 'feed-item watch-item';
+                    epItem.id = `watch-ep-${index}`;
+                    epItem.dataset.videoUrl = ep.cdnList[0].videoPathList[0].videoPath;
+
+                    epItem.innerHTML = `
+                        <div class="gradient-bottom"></div>
+                        <div class="loading-screen" id="loader-watch-${index}"><div class="spinner"></div></div>
+                        <div class="play-pause-indicator"><i class='bx bx-play'></i></div>
+                        <div class="info-overlay">
+                            <div class="badge-container"><div class="badge" style="background:var(--primary);"><i class='bx bx-movie-play'></i> EPS ${ep.chapterIndex !== undefined ? (ep.chapterIndex + 1) : (index + 1)}</div></div>
+                            <h3 style="font-size: 16px;">${ep.chapterName}</h3>
+                            <p style="color:#aaa; font-size: 11px; margin-top:5px;"><i class='bx bx-chevron-down' style="vertical-align: middle;"></i> Scroll ke bawah untuk episode selanjutnya</p>
+                        </div>
+                    `;
+
+                    epItem.addEventListener('click', (e) => togglePlayPause(e, epItem));
+                    watchContainer.appendChild(epItem);
+                    videoObserver.observe(epItem);
+                });
+
+                // End Screen Premium
+                const endScreen = document.createElement('div');
+                endScreen.className = 'feed-item end-screen';
+                endScreen.innerHTML = `
+                    <div class="end-content">
+                        <i class='bx bxs-party'></i>
+                        <h2 style="margin: 0 0 10px 0;">Drama Selesai</h2>
+                        <p style="color: #aaa; font-size:14px; margin: 0;">Kamu telah menonton semua episode.</p>
+                        <button class="end-btn" onclick="exitWatchMode()"><i class='bx bx-left-arrow-alt'></i> Kembali ke Beranda</button>
+                    </div>
+                `;
+                watchContainer.appendChild(endScreen);
+                videoObserver.observe(endScreen);
+
+                watchContainer.scrollTop = 0;
+
+            } catch (e) {
+                watchContainer.innerHTML = `<div class="feed-item"><div class="loading-screen"><p>GAGAL MEMUAT EPISODE</p></div></div>`;
+            }
+        }
+
+        function loadVideoForWatch(container) {
+            const index = container.id.split('-')[2];
+            const loader = container.querySelector(`#loader-watch-${index}`);
+            
+            const videoEl = createVideoElement(container.dataset.videoUrl, false); 
+            
+            videoEl.addEventListener('ended', () => {
+                const nextItem = container.nextElementSibling;
+                if(nextItem) nextItem.scrollIntoView({ behavior: 'smooth' });
+            });
+
+            container.insertBefore(videoEl, container.firstChild);
+            videoEl.addEventListener('canplay', () => { if(loader) loader.style.display = 'none'; });
+            if (currentVisibleItemId === container.id) safePlay(videoEl);
+        }
+
+        function exitWatchMode() {
+            document.querySelectorAll('video').forEach(vid => vid.pause());
+            
+            watchContainer.style.display = 'none';
+            backBtn.style.display = 'none';
+            topUI.style.display = 'block';
+            setTimeout(() => topUI.style.opacity = '1', 10);
+            feedContainer.style.display = 'block';
+            
+            feedContainer.scrollBy(0, 1);
+            feedContainer.scrollBy(0, -1);
+        }
+
+        // --- UTILITIES ---
+        function createVideoElement(url, isLoop) {
+            const vid = document.createElement('video');
+            vid.src = url;
+            vid.playsInline = true;
+            vid.loop = isLoop;
+            vid.muted = false;
+            return vid;
+        }
+
+        function safePlay(videoEl) {
+            videoEl.play().catch(e => {
+                videoEl.muted = true;
+                videoEl.play();
+            });
+        }
+
+        function togglePlayPause(event, container) {
+            if (event.target.closest('.action-sidebar') || event.target.closest('.back-btn')) return; 
+            const vid = container.querySelector('video');
+            const icon = container.querySelector('.play-pause-indicator');
+            if (vid) {
+                if (vid.paused) { 
+                    vid.play(); 
+                    icon.classList.remove('show'); 
+                }
+                else { 
+                    vid.pause(); 
+                    icon.classList.add('show'); 
+                }
+            }
+        }
+
+        // Init
+        loadDramas(currentPage, false);
+    </script>
+</body>
+</html>
